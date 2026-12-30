@@ -354,7 +354,7 @@ namespace SmashArena.BusinessLogic.Services
                     ValidIssuer = configuration.GetSection(ConfigKeys.Security.Jwt.Issuer).Get<string>(),
                     ValidateAudience = true,
                     ValidAudience = configuration.GetSection(ConfigKeys.Security.Jwt.Audience).Get<string>(),
-                    ValidateLifetime = false,
+                    ValidateLifetime = false, // nosemgrep -- refresh must read the expired access token; signature, issuer and audience are still validated
                     ClockSkew = TimeSpan.Zero
                 }, out _);
 

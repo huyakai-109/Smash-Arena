@@ -1,0 +1,5 @@
+# Semgrep (security.yml > sast) skips these paths.
+# The Spectra kit: its own scripts and CI templates, not application code.
+.claude/
+# Everything git already ignores.
+:include .gitignore
