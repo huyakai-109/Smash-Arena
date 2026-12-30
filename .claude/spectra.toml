@@ -1,0 +1,116 @@
+# Spectra settings - edit, then commit. Changes to this file are reviewed (CODEOWNERS) because they change the gates.
+# Check it with: python3 .claude/scripts/spectra.py doctor
+
+[project]
+name = "Smash Arena"          # set with: python3 .claude/scripts/spectra.py init --name "My product"
+stack = "dotnet"         # dotnet | react | none; empty = init detects it (*.sln/*.csproj, or package.json with react + vite)
+
+[language]
+chat = "auto"      # language Claude talks to you in: "auto" (match you), "vi", "en", ...
+docs = "en"        # language of the content in docs/ documents (headings, IDs and Given/When/Then stay in English)
+
+[commands]
+verify = "dotnet build --nologo && dotnet test --nologo --no-build"        # ONE command that runs lint + type check + tests (+ build). MUST exit non-zero on failure.
+                   # e.g. "npm run lint && npm test"  |  "ruff check . && pytest -q"  |  "make verify"
+security = ""      # optional local security scan run after verify, e.g. "semgrep scan --config p/default --error"
+
+[gates]
+code = "enforce"         # enforce = no source edits without approved tasks.md | ask = Claude asks you | off
+bash_writes = "enforce"  # the same gate for shell commands that write files (sed -i, >, tee, cp, formatters...)
+lint = "error"           # error = approve/check refuse incomplete or untraceable documents | warn | off
+require_acceptance = true
+free_paths = ["docs/**", "*.md"]   # always editable (no approved tasks needed)
+on_hook_error = "ask"    # if the guard itself crashes: ask before write actions | allow
+
+[guard]
+secret_files = [".env", ".env.*", "*.pem", "*.key", "*.p12", "*.pfx", "id_rsa*", "id_ed25519*",
+                "**/secrets/**", "*.tfstate", "*.tfstate.*", ".npmrc", ".pypirc", "**/.aws/credentials"]
+allow_files = [".env.example", ".env.sample", ".env.template", "*.pub"]
+protected_paths = [".claude/**", ".github/workflows/**", ".github/CODEOWNERS", "CODEOWNERS",
+                   "docs/CODEOWNERS", ".gitlab-ci.yml", ".pre-commit-config.yaml", ".mcp.json"]
+protected_mode = "ask"   # editing protected paths: ask | deny
+protected_branches = ["main", "master", "release/*", "production"]
+# deploy_prod = [...]     # regexes for production deploy commands (always blocked); defaults live in spectra.py
+# risky_commands = [...]  # regexes that need your confirmation (terraform apply, kubectl apply, docker push, ...)
+
+[roles]
+read_only = ["code-reviewer", "security-reviewer"]   # agents that may not change any file
+docs_only = ["project-manager", "ux-designer", "system-architect", "verifier"]
+
+[areas]
+# Optional: where each lead may edit source code (gitignore-like globs). Empty = no limit.
+backend = ["*.Server/**", "*.BusinessLogic/**", "*.Repositories/**", "*.DataAccess/**", "*.Common/**", "src/**", "tests/**", "*.Tests/**", "openapi/**", "*.sln", "*.slnx", "Directory.*.props", "global.json"]
+frontend = []      # e.g. ["web/**", "packages/ui/**"]
+infra = ["deploy/**", "infra/**", "**/Dockerfile", "docker-compose*.yml", ".github/**"]
+qa = ["tests/**", "*.Tests/**"]
+mode = "ask"       # a lead editing outside its area: ask | deny
+
+[ui]
+# UI check: after verify, ux-designer opens the built app and the mockups in a browser (Playwright MCP, .mcp.json),
+# compares them and saves the screenshots in the feature's screens/; Important differences are fixed like failed QA.
+check = "auto"   # auto = features with mockups or frontend tasks | off
+serve = ""       # command that starts the app, e.g. "npm run dev" (init fills it for React)
+url = ""         # where the app opens, e.g. "http://localhost:5173"
+
+[format]
+# After each AI edit of a matching file: command formats it, then lint checks it; lint errors go back to the AI
+# at once. {file} is the edited file. init fills both for dotnet and react.
+on_edit = true   # turn off: false
+command = "dotnet format whitespace --folder --include {file}"
+lint = ""        # e.g. "npx --no-install eslint --fix {file}"
+files = ["**/*.cs"]       # globs of the files to format; empty = every file outside docs/ and .claude/
+
+[ci]
+# GitHub workflows added by init --ci. Each needs the ANTHROPIC_API_KEY secret; without it they skip.
+fix = true       # claude-ci-fix.yml: a red check on a feature PR -> Claude fixes it on the branch | false
+fix_rounds = 3   # automatic fix rounds per pull request before it asks a person
+mention = true   # claude-mention.yml: "@claude ..." in a PR comment makes the change | false
+
+[deploy]
+# deploy.yml: dev after each merge to main, then staging, then production. People approve staging and production
+# in GitHub (Settings -> Environments -> Required reviewers). Empty = that environment is skipped.
+dev = ""
+staging = ""
+production = ""
+
+[maintain]
+# spectra-maintain.yml: weekly audit; findings become a draft spec in a draft PR for people to approve.
+schedule = true  # turn off: false
+audit = "dotnet list package --vulnerable --include-transitive > audit.txt 2>&1; cat audit.txt; ! grep -q 'has the following vulnerable packages' audit.txt"       # exits non-zero when it finds something; init fills it (npm audit / dotnet list package --vulnerable)
+
+[evals]
+on_pr = true     # spectra-evals.yml: guardrail evals on PRs that change .claude/ | false
+timeout = 600    # seconds per case
+
+[jira]
+# Prepared for later. Today the ticket key in spec.md (jira: ABC-123) goes into commits and the PR title, which
+# Jira links by itself. To let the AI read and update tickets: init --jira (Atlassian MCP, sign in with /mcp) or
+# put your site here and the email and API token in these environment variables (never in this file).
+site = ""        # e.g. "https://yourcompany.atlassian.net"
+project = ""     # e.g. "ABC"
+email_env = "JIRA_EMAIL"
+token_env = "JIRA_API_TOKEN"
+
+[autonomy]
+# People write and approve docs/features/NNNN-slug/spec.md. Then the AI team derives requirements and design (stop 1),
+# plans the tasks (stop 2) and builds, verifies, tests, reviews, fixes and opens a pull request.
+mode = "autopilot"       # autopilot = --run may start background runs | supervised = no background runs, always both stops
+max_auto_risk = "high"   # highest risk the policy gate may approve ("medium" = people approve tasks.md of high risk)
+stops = ["design", "plan"]  # after the spec, a run waits for people: design (requirements + design) and plan (tasks.md)
+                         # approve <id> --no-stops skips both for one feature; [] = never stop
+slice_stops = "first"    # spec.md with Slices: first = you look after slice 1 only, then the AI goes on | each | none
+slice_hint_examples = 8  # spec.md without Slices: lint warns above this many acceptance examples (0 = off)
+slice_hint_mockups = 3   # ... or from this many mockup files (0 = off)
+merge = "auto"           # auto = PR + auto-merge: GitHub merges when required checks pass | human = draft PR, people merge
+human_review = "none"    # none | high | all: with merge = "auto", these PRs still wait for a code owner (high = high risk)
+                         # risk = the highest of spec.md (people) and requirements.md (AI): the AI can raise it, not lower it
+worktrees = true         # leads of different areas build in parallel, each in its own git worktree | false
+verifier = true          # review step: an independent verifier runs the app against every criterion | false
+max_fix_rounds = 3       # failed verify / QA / review rounds before the AI stops and asks you
+stall_limit = 3          # turns in a row without progress before the AI stops and asks you
+run_command = "claude -p \"/spectra-run {id}\" --permission-mode auto"   # started by: approve <id> --run
+
+[security]
+high_risk_keywords = ["auth", "login", "password", "token", "session", "oauth", "permission", "role",
+                      "payment", "card", "billing", "pii", "personal data", "encrypt", "secret",
+                      "migration", "delete account", "upload", "webhook"]

@@ -1,0 +1,35 @@
+# Requests for the local API. Log in first, then paste the token into @token.
+@host = http://localhost:5198
+@token = paste-access-token-here
+
+### Log in (development admin from appsettings.Development.json)
+POST {{host}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "deviceGuid": "3f1c0f5e-0000-4000-8000-000000000001",
+  "username": "admin",
+  "password": "Admin@123456"
+}
+
+### My profile
+GET {{host}}/api/v1/me
+Authorization: Bearer {{token}}
+
+### Examples, page 1
+GET {{host}}/api/v1/examples?pageNumber=1&pageSize=10
+Authorization: Bearer {{token}}
+
+### Create an example
+POST {{host}}/api/v1/examples
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "First example",
+  "description": "Created from SmashArena.Api.http",
+  "isActive": true
+}
+
+### Health
+GET {{host}}/healthz
