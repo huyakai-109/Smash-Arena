@@ -10,7 +10,7 @@ chat = "auto"      # language Claude talks to you in: "auto" (match you), "vi", 
 docs = "en"        # language of the content in docs/ documents (headings, IDs and Given/When/Then stay in English)
 
 [commands]
-verify = "dotnet build --nologo && dotnet test --nologo --no-build"        # ONE command that runs lint + type check + tests (+ build). MUST exit non-zero on failure.
+verify = "dotnet build BE/SmashArena.sln --nologo && dotnet test BE/SmashArena.sln --nologo --no-build && npm --prefix FE ci && npm --prefix FE run lint && npm --prefix FE run typecheck && npm --prefix FE run build"        # ONE command that runs lint + type check + tests (+ build). MUST exit non-zero on failure.
                    # e.g. "npm run lint && npm test"  |  "ruff check . && pytest -q"  |  "make verify"
 security = ""      # optional local security scan run after verify, e.g. "semgrep scan --config p/default --error"
 
