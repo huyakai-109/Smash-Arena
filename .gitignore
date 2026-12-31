@@ -245,3 +245,4 @@ FE/dist/
 *.local
 appsettings.*.local.json
 .claude/state/
+.claude/scripts/__pycache__/
