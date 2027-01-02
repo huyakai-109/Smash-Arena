@@ -2,8 +2,8 @@
 doc: report
 source: ai
 id: "0001"
-verify: pending          # pending | pass | fail   (engine-owned: python3 .claude/scripts/spectra.py verify --record <id>)
-verify_run: ""           # engine-owned: when, where, commit, exit code
+verify: pass          # pending | pass | fail   (engine-owned: python3 .claude/scripts/spectra.py verify --record <id>)
+verify_run: 2027-01-02T21:18+07:00 local 9561a63+dirty exit=0 75s 0001-verify-20270102-211728-479241           # engine-owned: when, where, commit, exit code
 qa: pending              # pending | pass | fail   (QA engineer: every criterion verified, exploratory done)
 ui_check: n/a            # n/a | pass | fail | skipped  (ux-designer: built UI vs mockups in a browser)
 ui_check_reason: ""      # why the UI check was skipped (no browser tool, the app does not start)
@@ -62,3 +62,5 @@ merge: ""                # engine-owned: auto when ship enabled auto-merge
 
 ## Autopilot log
 - 2027-01-02T21:04+07:00 Autopilot started (risk low).
+- 2027-01-02T21:16+07:00 BLOCKED: The user declined the T4 edit to [commands].verify in .claude/spectra.toml. Options: (a) retry the edit, (b) the user adds 'npm --prefix FE run test' themselves, (c) drop T4 and AC-4 from the plan and approve it again.
+- 2027-01-02T21:17+07:00 Autopilot started (risk low).

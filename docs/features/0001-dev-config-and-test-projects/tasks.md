@@ -60,14 +60,14 @@ Out of scope: the startup guard against `Development` on a non-loopback host (th
   - Details: dev dependency `vitest` 5.x (5.1.2 accepts the repo's Vite 8); script `"test": "vitest run"`; import `defineConfig` from `vitest/config` and set `test.environment` to `node` and `test.include` to `src/**/*.test.{ts,tsx}`. Import `test` and `expect` explicitly (no globals). The test imports `cn` through the `@/` alias, so it also checks the alias.
   - Test first: `cn.test.ts` "AC-4: cn joins only the truthy class names"; `npm run test` fails before the change because the script does not exist
   - Done when: test, lint, typecheck and build all pass in `FE/`
-- [ ] T4: Add the frontend test step to verify
+- [x] T4: Add the frontend test step to verify
   - Area: infra
   - Files: `.claude/spectra.toml`
   - Depends on: T1, T2, T3
   - Details: in `[commands].verify` insert `npm --prefix FE run test` after the typecheck step and before the build. CI reads the same command, so no workflow changes. The file is protected: the guard asks the user, and the PR says why it changed.
   - Test first: N/A, configuration; the check is that the verify output shows the Vitest run
   - Done when: `python .claude/scripts/spectra.py verify --record 0001` passes and its output shows both test runs
-- [ ] T5: Update the documents and include the ADR status edits if present
+- [x] T5: Update the documents and include the ADR status edits if present
   - Area: infra
   - Files: `docs/architecture/overview.md`, `docs/operations/README.md`, `.claude/rules/backend/testing.md`, `docs/architecture/decisions/0001-layered-monolith-api-and-react-spa.md`, `docs/architecture/decisions/0002-mysql-ef-core-repository-unit-of-work.md`, `docs/architecture/decisions/0003-jwt-in-memory-rotating-refresh-cookie.md`
   - Depends on: T4
