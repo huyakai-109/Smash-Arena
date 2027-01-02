@@ -44,21 +44,34 @@ merge: ""                # engine-owned: auto when ship enabled auto-merge
      Severity: Important (must fix before merge) | Nit (optional, at most 5). Status: open | fixed | accepted (reason). -->
 | # | Reviewer | Severity | Where | Finding | Status |
 |---|----------|----------|-------|---------|--------|
+| 1 | code-reviewer | Nit | `docs/architecture/overview.md` Frontend conventions | Script list and CI steps do not name the test step | fixed |
+| 2 | code-reviewer | Nit | `.claude/rules/frontend/project.md` Commands | The check command skips the tests | fixed |
+| 3 | code-reviewer | Nit | `BE/SmashArena.Tests/Api/PublishOutputTests.cs` | A publish timeout hides the publish output | open |
+| 4 | code-reviewer | Nit | `BE/SmashArena.Docker/docker-compose.yml` | A missing settings file makes Docker create a directory with its name | fixed |
 
 ## Acceptance
 <!-- project-manager (AI): each acceptance example of spec.md and each AC met, with evidence? Definition of Done
      (docs/README.md) met? Is the Goal of spec.md met? -->
 
 ## Release
-<!-- Version (SemVer) and changelog entry; user-facing release notes; PR title and link (body has "Spectra-Change: 0001");
-     deploy steps and order; configuration and flags; rollback steps; what to watch after deploy (dashboards, alerts,
-     SLO) and for how long; owner on call. -->
+- Version: none; the product has no release yet. Changelog: the API image no longer contains the development settings;
+  backend and frontend have test projects, and `verify` runs both.
+- PR title: `fix(0001): keep dev config out of the API image and add test projects` (body: `Spectra-Change: 0001`).
+- Deploy: nothing to deploy and no migration. No environment exists and every `[deploy]` command is empty.
+- Before the push: the user runs the Docker checks from tasks.md > Verify in WSL (image content, compose start).
+- After the merge, on each developer machine: rebuild the API container with `up -d --build` and delete older API images.
+- Watch: the API container log on the first start. An error about a missing JWT secret means the settings mount failed.
+- Rollback: revert the PR and rebuild the container. No data or schema to restore. The project owner decides.
 
 ## Decisions and assumptions
-<!-- Where spec.md was silent and the AI decided inside its intent: project-manager (business) or system-architect
-     (technical). People review these in the pull request.
 | When | Question | Decided by | Decision | Why |
-|---|---|---|---|---| -->
+|---|---|---|---|---|
+| 2027-01-02 | How does local compose get its dev settings once the image lacks the file? | orchestrator (plan, T2) | Read-only mount of `appsettings.Development.json` from the checkout | Without it startup validation stops the API; a mount avoids a second copy of the values |
+| 2027-01-02 | Where does the backend test project live? | user request | `BE/SmashArena.Tests`, not `BE/tests/` as overview.md said | The request names the path; overview.md and the rules are updated |
+| 2027-01-02 | Is one backend smoke test enough? | orchestrator (plan, T1) | Also add the publish output test | The project rules start every bug fix with a failing test |
+| 2027-01-02 | Files changed outside tasks.md: `.claude/rules/backend/project.md`, `.claude/rules/frontend/project.md` | orchestrator | Command lines updated | They gave the old test path and a check command without the tests |
+| 2027-01-02 | Are the ADR status edits included? | orchestrator | No | ADRs 0001-0003 had no edits in the working tree when T5 was built |
+| 2027-01-02 | Who runs the Docker checks and the push? | user | The user, in WSL | No `docker` command on this machine; the run stops before the push |
 
 ## Autopilot log
 - 2027-01-02T21:04+07:00 Autopilot started (risk low).

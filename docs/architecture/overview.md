@@ -562,7 +562,8 @@ Tailwind 4, React Router 8, TanStack Query 5 and `@microsoft/signalr`. Only the 
   (`.oxlintrc.json`); features must not import each other (add an override per sibling or move the code to `shared`).
 - Config: `VITE_API_BASE_URL` (`.env.example`, `.env.development`); `VITE_` values are public, never secrets.
   The SignalR origin is derived from it by removing `/api/v1`.
-- Scripts: `dev`, `build` (`tsc -b && vite build`), `typecheck`, `lint` (oxlint), `preview`. CI runs lint, typecheck, build.
+- Scripts: `dev`, `build` (`tsc -b && vite build`), `typecheck`, `lint` (oxlint), `test` (Vitest), `preview`. CI runs lint,
+  typecheck, test, build.
 
 **Targets the code does not meet yet**
 - Forms and validation: none exist. Decide one library (React Hook Form + Zod is the kit default), map `validates` and
