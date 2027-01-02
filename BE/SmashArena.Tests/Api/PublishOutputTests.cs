@@ -7,6 +7,7 @@ namespace SmashArena.Tests.Api
     public class PublishOutputTests
     {
         private static readonly TimeSpan PublishTimeout = TimeSpan.FromMinutes(3);
+        private static readonly TimeSpan OutputGracePeriod = TimeSpan.FromSeconds(10);
 
         [Fact]
         [Trait("AC", "AC-1")]
@@ -60,13 +61,12 @@ namespace SmashArena.Tests.Api
             using var timeout = new CancellationTokenSource(PublishTimeout);
 
             // Both streams are read while the process runs, so a full pipe buffer cannot block it.
-            var standardOutput = process.StandardOutput.ReadToEndAsync(timeout.Token);
-            var standardError = process.StandardError.ReadToEndAsync(timeout.Token);
+            var output = Task.WhenAll(process.StandardOutput.ReadToEndAsync(), process.StandardError.ReadToEndAsync());
 
             try
             {
                 await process.WaitForExitAsync(timeout.Token);
-                var log = await standardOutput + await standardError;
+                var log = string.Concat(await output.WaitAsync(timeout.Token));
                 Assert.True(process.ExitCode == 0, $"dotnet publish exited with {process.ExitCode}.{Environment.NewLine}{log}");
                 return log;
             }
@@ -74,7 +74,11 @@ namespace SmashArena.Tests.Api
             {
                 process.Kill(entireProcessTree: true);
                 await process.WaitForExitAsync();
-                throw new TimeoutException($"dotnet publish did not finish within {PublishTimeout}.");
+
+                // A surviving child process could hold the pipes open, so the wait for the output is bounded.
+                await Task.WhenAny(output, Task.Delay(OutputGracePeriod));
+                var log = output.IsCompletedSuccessfully ? string.Concat(output.Result) : "(output not available)";
+                throw new TimeoutException($"dotnet publish did not finish within {PublishTimeout}.{Environment.NewLine}{log}");
             }
         }
 

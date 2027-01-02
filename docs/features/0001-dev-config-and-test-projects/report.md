@@ -25,6 +25,12 @@ merge: ""                # engine-owned: auto when ship enabled auto-merge
      Result: pass | fail. -->
 | Check | Evidence | Result |
 |-------|----------|--------|
+| AC-1 | `PublishOutputTests.cs :: Publish_ExcludesDevelopmentSettings`, red before T2 and green after; the verifier's Release, Release without app host (as in the Dockerfile) and Debug publishes contain only `appsettings.json` | pass |
+| AC-1, image content | Not run: no `docker` command on this machine. The user runs it in WSL before the push | not run |
+| AC-2 | Not run: needs Docker, same as above. By reading only: the mount source exists, the target matches `WORKDIR /app`, the environment is `Development` | not run |
+| AC-3 | `PersonNameHelperTests.cs :: Label_ReturnsUserName_WhenDisplayNameIsBlank`, 3 cases, Debug and Release | pass |
+| AC-4 | `cn.test.ts :: AC-4: cn joins only the truthy class names`; exits by itself; `[commands].verify` has the step between typecheck and build | pass |
+| Publish test timeout | Limit shortened to 1.5 s for one run: the process is stopped, `TimeoutException` is thrown, no temp folder is left; limit restored to 3 minutes | pass |
 
 ## QA
 <!-- QA engineer: test design used, regression scope, exploratory testing charter and findings,
@@ -46,7 +52,7 @@ merge: ""                # engine-owned: auto when ship enabled auto-merge
 |---|----------|----------|-------|---------|--------|
 | 1 | code-reviewer | Nit | `docs/architecture/overview.md` Frontend conventions | Script list and CI steps do not name the test step | fixed |
 | 2 | code-reviewer | Nit | `.claude/rules/frontend/project.md` Commands | The check command skips the tests | fixed |
-| 3 | code-reviewer | Nit | `BE/SmashArena.Tests/Api/PublishOutputTests.cs` | A publish timeout hides the publish output | open |
+| 3 | code-reviewer | Nit | `BE/SmashArena.Tests/Api/PublishOutputTests.cs` | A publish timeout hides the publish output | fixed |
 | 4 | code-reviewer | Nit | `BE/SmashArena.Docker/docker-compose.yml` | A missing settings file makes Docker create a directory with its name | fixed |
 
 ## Acceptance
