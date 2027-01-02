@@ -3,7 +3,7 @@ doc: report
 source: ai
 id: "0001"
 verify: pass          # pending | pass | fail   (engine-owned: python3 .claude/scripts/spectra.py verify --record <id>)
-verify_run: 2027-01-02T21:37+07:00 local 1f8a99f exit=0 79s 0001-verify-20270102-213622-051803           # engine-owned: when, where, commit, exit code
+verify_run: 2027-01-02T21:39+07:00 local 9ea68c4+dirty exit=0 84s 0001-verify-20270102-213821-998462           # engine-owned: when, where, commit, exit code
 qa: pending              # pending | pass | fail   (QA engineer: every criterion verified, exploratory done)
 ui_check: n/a            # n/a | pass | fail | skipped  (ux-designer: built UI vs mockups in a browser)
 ui_check_reason: ""      # why the UI check was skipped (no browser tool, the app does not start)
@@ -60,8 +60,11 @@ merge: ""                # engine-owned: auto when ship enabled auto-merge
 | 8 | security-reviewer | Nit | existing code | Existed before, for separate changes: no guard against `Development`, compose ports on 0.0.0.0, advisories for AutoMapper, Microsoft.Bcl.Cryptography and MySqlConnector | accepted (out of scope) |
 
 ## Acceptance
-<!-- project-manager (AI): each acceptance example of spec.md and each AC met, with evidence? Definition of Done
-     (docs/README.md) met? Is the Goal of spec.md met? -->
+Checked by the orchestrator against the request in tasks.md (quick lane: there is no spec.md).
+- AC-1, AC-3 and AC-4 are met, with the evidence above. The image content itself is not checked yet.
+- AC-2 is not proven: the user runs the Docker checks in WSL before the push.
+- ADR status edits: not included, there were none in the working tree.
+- Not ready to merge until the Docker checks pass and the AC-2 row is updated.
 
 ## Release
 - Version: none; the product has no release yet. Changelog: the API image no longer contains the development settings;
@@ -87,3 +90,4 @@ merge: ""                # engine-owned: auto when ship enabled auto-merge
 - 2027-01-02T21:04+07:00 Autopilot started (risk low).
 - 2027-01-02T21:16+07:00 BLOCKED: The user declined the T4 edit to [commands].verify in .claude/spectra.toml. Options: (a) retry the edit, (b) the user adds 'npm --prefix FE run test' themselves, (c) drop T4 and AC-4 from the plan and approve it again.
 - 2027-01-02T21:17+07:00 Autopilot started (risk low).
+- 2027-01-02T21:39+07:00 BLOCKED: The user runs the Docker checks (image content and compose start, AC-2) in WSL and pushes. Do the checks pass?
