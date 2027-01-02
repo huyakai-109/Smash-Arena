@@ -42,6 +42,9 @@ Compose also reads `docker-compose.override.yml` in the same folder (sets `ASPNE
 
 Dev credentials (database, admin account, MinIO, Grafana) are in `BE/SmashArena.Api/appsettings.Development.json` and
 `BE/SmashArena.Docker/docker-compose.yml`. They are for local use only; do not copy them anywhere else.
+The API image does not contain `appsettings.Development.json`: compose mounts it read-only from the checkout, so start the
+stack from a full checkout. Delete API images built before this change (0001), clear the
+build cache (`docker builder prune`), and never push either: they contain the file.
 Applying a new migration to any database needs the owner's approval (see `BE/SmashArena.DataAccess/README.md`).
 
 ## Where logs, metrics and traces go
@@ -69,7 +72,8 @@ something to run or review.
 
 ## Troubleshooting the local stack
 - API exits at start: read `docker compose logs smasharena.api`. Startup validation stops it on a missing or short JWT
-  secret, no CORS origin or an invalid time zone.
+  secret, no CORS origin or an invalid time zone. A missing secret usually means the dev settings mount failed: check that
+  `BE/SmashArena.Api/appsettings.Development.json` exists, then recreate the container.
 - API cannot reach MySQL right after `up`: wait for the MySQL health check, then `docker compose ... restart smasharena.api`.
 - Port already in use: stop the local service using it or change the host side of the mapping in your own override.
 - Reset all data: `down -v`, then `up -d --build`.

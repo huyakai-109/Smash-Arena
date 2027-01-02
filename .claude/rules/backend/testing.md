@@ -5,8 +5,7 @@ paths:
 ---
 # Backend tests
 
-- Test project: `tests/<Prefix>.Tests` (xUnit), added to the solution. The reference monolith has none yet: the
-  first feature that needs tests creates it once and records the decision in report.md. Assertions with xUnit `Assert`, Shouldly or AwesomeAssertions; not FluentAssertions 8 or
+- Test project: `BE/SmashArena.Tests` (xUnit), in `BE/SmashArena.sln`. Folders mirror the layers. Assertions with xUnit `Assert`, Shouldly or AwesomeAssertions; not FluentAssertions 8 or
   later (paid for commercial use).
 - Services are tested first: every error code a method can return gets a test, plus the success path.
   Name: `<Method>_Returns<Code>_When<Condition>`, for example `Update_ReturnsNameAlreadyExisted_WhenAnotherRowHasTheName`.

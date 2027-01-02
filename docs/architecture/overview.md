@@ -33,7 +33,7 @@ Top quality goals for the product, taken from BRS §14 (NFR-01..NFR-11). "Today"
 | 2 | Security: confidentiality, accountability (NFR-05, NFR-06, NFR-10) | Customer names and phone numbers reach only the right venue and role (Decree 13/2023/ND-CP); no card numbers stored; every money and status action has an audit row (who, when, what, which object). Today: JWT + permission policies exist; no venue scoping, no audit log table, no payment code. |
 | 3 | Performance efficiency: time behaviour (NFR-03, NFR-09) | Search and court picker show the schedule within 2 s on 4G; a new booking shows on the owner's Today and Schedule screens within 5 s. Today: SignalR push and Redis cache exist; nothing measured, no budget in CI. |
 | 4 | Interaction capability: user interface, accessibility (NFR-07, NFR-08, NFR-11) | Works on phones and counter tablets; keyboard and screen reader usable, 44 px targets; Vietnamese text and formats (`157.500đ`, `19:00`, `24/12`). Today: Tailwind tokens and two pages (Home, 404); no i18n setup. |
-| 5 | Maintainability: modifiability, testability (architect's goal, no NFR) | The template parts can be replaced feature by feature without touching the layers; each feature ships with tests. Today: clear layering; no test project in BE or FE. |
+| 5 | Maintainability: modifiability, testability (architect's goal, no NFR) | The template parts can be replaced feature by feature without touching the layers; each feature ships with tests. Today: clear layering; test projects in BE and FE with smoke tests only. |
 
 ## 2. Constraints
 - **Stack in place:** .NET 10 / ASP.NET Core (`BE/SmashArena.sln`), React 19 + Vite 8 + TypeScript (`FE/package.json`,
@@ -94,7 +94,7 @@ production would move it outside. Dashed boxes are planned by the BRS (§2, §15
 | Security | JWT + permission policies, lockout, startup secret checks, CORS allow-list, upload filters | Venue/role scoping of personal data, audit log, rate limiting, security headers, hashed refresh tokens |
 | Performance | Redis cache, SignalR push | Budgets and measurements; Redis backplane for SignalR when more than one API instance runs |
 | Usability | Tailwind tokens, responsive layout shell | i18n (vi), accessibility checks |
-| Maintainability | Clear layers, composition root `Api/Configurations/CoreDependencyConfiguration.cs`, error-code constants | Test projects in BE and FE |
+| Maintainability | Clear layers, composition root `Api/Configurations/CoreDependencyConfiguration.cs`, error-code constants, test projects in BE and FE | Tests beyond the smoke tests |
 
 ## 5. Building blocks (C4 level 2: containers)
 
@@ -414,13 +414,13 @@ venue table is preferred over a wildcard.
 **Secrets.** Base `Api/appsettings.json` keeps secrets empty and the startup validation refuses to run without JWT
 secrets. Development values (MySQL root password, JWT secrets, seeded admin password, MinIO keys, Grafana admin) are
 committed in `Api/appsettings.Development.json` and the compose file; they must never be reused elsewhere.
-`appsettings.Development.json` is copied into the published output and so into every image built from
-`BE/SmashArena.Api/Dockerfile` (`BE/.dockerignore` does not exclude it). An image started with
-`ASPNETCORE_ENVIRONMENT=Development` runs with the committed JWT secrets (anyone can mint an Admin token), the seeded
-admin password without a forced change, Swagger and a non-Secure refresh cookie. Deployed environments must never use the
-name `Development`, and the file must be kept out of the image
-(`<Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />`, with compose supplying dev values
-itself) (R16). Compose binds every service, including MySQL as root and Redis without auth, to 0.0.0.0; bind to
+`appsettings.Development.json` is kept out of the published output (`CopyToPublishDirectory="Never"` in
+`SmashArena.Api.csproj`, guarded by `PublishOutputTests`) and out of the Docker build context (`BE/.dockerignore`);
+compose mounts it read-only into the API container. Images and build caches from before change 0001 still contain it:
+started with `ASPNETCORE_ENVIRONMENT=Development`, such an image runs with the committed JWT secrets, so anyone with the
+image or the repository can mint an Admin token. Deployed
+environments must never use the name `Development`: it also turns on Swagger and a non-Secure refresh cookie, and no
+startup guard refuses it yet (R16). Compose binds every service, including MySQL as root and Redis without auth, to 0.0.0.0; bind to
 `127.0.0.1` on shared networks. No secret store is wired for deployed environments yet. `.claude/spectra.toml [guard]` blocks reading and committing secret files.
 
 **Data protection.** In transit: `UseHttpsRedirection` is on, but the container listens on HTTP 8080 only and no TLS
@@ -528,7 +528,7 @@ Folder layout is under "Conventions" below. Rules for agents are in `.claude/rul
      composition root.
   4. `Req`/`Res` in `Api/Models/{Requests,Responses}/<Feature>`, AutoMapper profile in `Api/Mappers`, controller in
      `Api/Controllers/V1` with one policy per action.
-  5. Tests: no test project exists yet; the first feature adds `BE/tests/SmashArena.Tests` (see Test strategy).
+  5. Tests in `BE/SmashArena.Tests` (see Test strategy).
 
 ### Frontend conventions
 Built today (`FE/`): a React 19 single-page app on Vite 8, TypeScript 7 (strict, `noUncheckedIndexedAccess`),
@@ -563,7 +563,8 @@ Tailwind 4, React Router 8, TanStack Query 5 and `@microsoft/signalr`. Only the 
   (`.oxlintrc.json`); features must not import each other (add an override per sibling or move the code to `shared`).
 - Config: `VITE_API_BASE_URL` (`.env.example`, `.env.development`); `VITE_` values are public, never secrets.
   The SignalR origin is derived from it by removing `/api/v1`.
-- Scripts: `dev`, `build` (`tsc -b && vite build`), `typecheck`, `lint` (oxlint), `preview`. CI runs lint, typecheck, build.
+- Scripts: `dev`, `build` (`tsc -b && vite build`), `typecheck`, `lint` (oxlint), `test` (Vitest), `preview`. CI runs lint,
+  typecheck, test, build.
 
 **Targets the code does not meet yet**
 - Forms and validation: none exist. Decide one library (React Hook Form + Zod is the kit default), map `validates` and
@@ -582,16 +583,16 @@ Tailwind 4, React Router 8, TanStack Query 5 and `@microsoft/signalr`. Only the 
 - Browser support: no `browserslist`; the TypeScript target is ES2023 and Vite 8 uses its default modern target
   (baseline widely available). Propose: last 2 versions of Chrome, Edge, Safari and Firefox, plus iOS Safari 16+ and
   Chrome Android; no IE and no legacy build.
-- Tests: none. No runner is installed. Target: Vitest + Testing Library + MSW, one Playwright journey per key flow with
-  an axe scan, wired into the `verify` command.
+- Tests: Vitest (`npm run test`, `node` environment) with one smoke test, part of the `verify` command. Target: add jsdom,
+  Testing Library and MSW, and one Playwright journey per key flow with an axe scan.
 
 ### Test strategy
-**Current state.** There are no tests. `BE/SmashArena.sln` has no test project and `FE/` has no test runner. The `verify`
-command runs `dotnet test` on the solution, and with no test project that step passes without running anything, so a green
-`spectra-check / verify` today proves only that the code compiles, lints, type-checks and builds. Nothing guards the
+**Current state.** `BE/SmashArena.Tests` holds one smoke test and the publish output test (R16); `FE/` has Vitest with one
+smoke test. `verify` runs both, but a green `spectra-check / verify` today still proves little more than that the code
+compiles, lints, type-checks and builds. No test covers a service, an endpoint or a screen, and nothing guards the
 non-functional requirements either: NFR-02 (never double-book), NFR-03 (realtime in 5 s), NFR-06 (idempotent payment
-webhooks), NFR-08 (accessibility) and NFR-09 (2 s on 4G) have no test. Until the first tests land, a green check says
-nothing about behaviour, and reviewers should not read it that way.
+webhooks), NFR-08 (accessibility) and NFR-09 (2 s on 4G) have no test. Until feature tests land, a green check says
+almost nothing about behaviour, and reviewers should not read it that way.
 
 **Target pyramid.** Many fast tests at the bottom, few slow ones at the top. Each acceptance criterion gets at least one
 automated test, tagged `[Trait("AC", "AC-n")]` (backend) or named `AC-n: ...` (frontend).
@@ -609,7 +610,7 @@ automated test, tagged `[Trait("AC", "AC-n")]` (backend) or named `AC-n: ...` (f
 | Performance | NFR-09, API latency | Lighthouse CI with 4G throttling (budgets in "Frontend conventions"), k6 for the API | CI, nightly and on release; not on every pull request |
 
 **Where tests live.**
-- Backend: new project `BE/tests/SmashArena.Tests` (xUnit, net10.0), added to `SmashArena.sln`. One project at first; split
+- Backend: `BE/SmashArena.Tests` (xUnit, net10.0), in `SmashArena.sln`. One project at first; split
   into `SmashArena.IntegrationTests` only when run time passes about 5 minutes. Folders mirror the layers:
   `Services/`, `Api/` (endpoint and contract tests), `Nfr/`, `Support/` (factory, container fixture, builders).
   Contract snapshots in `Api/Contract/snapshots/`.
@@ -662,19 +663,19 @@ lower it to get green.
 
 | Where | Runs |
 |-------|------|
-| Local, today | `dotnet build`, `dotnet test` (nothing to run), `npm ci`, lint, typecheck, build |
-| Local, after the first steps below | the same plus the BE tests and `npm run test` (Vitest). BE integration tests need Docker; they carry `[Trait("Category","Integration")]` so a machine without Docker can run `dotnet test --filter "Category!=Integration"` |
+| Local, today | `dotnet build`, `dotnet test`, `npm ci`, lint, typecheck, `npm run test` (Vitest), build |
+| Local, after the first steps below | the same with the BE integration and FE component tests. BE integration tests need Docker; they carry `[Trait("Category","Integration")]` so a machine without Docker can run `dotnet test --filter "Category!=Integration"` |
 | `spectra-check / verify` in CI | the full `[commands].verify` including integration tests (the `ubuntu` runner has Docker) |
 | CI only, new workflow `e2e.yml` (Proposal) | Playwright e2e with axe on a built SPA plus a started API and MySQL; Lighthouse CI; nightly k6 and NFR load tests. Becomes a required check when stable |
 
 **Where the kit standard and this repo differ.**
-- Backend: the kit says `tests/<Prefix>.Tests`; the solution lives in `BE/`, so the path is `BE/tests/SmashArena.Tests`
-  (still matched by the kit's path rule `**/*.Tests/**/*.cs`). Recommended: follow the kit name, place it under `BE/`.
+- Backend: the kit says `tests/<Prefix>.Tests`; the project is `BE/SmashArena.Tests`, next to the other projects (still
+  matched by the kit's path rule `**/*.Tests/**/*.cs`).
 - Backend clock: the kit says "inject the clock"; the code uses a static `DateTimeHelper`, so the injectable clock is
   work for the first feature, not something tests can assume. Recommended: `TimeProvider` (built in to .NET 10), with the
   static helper delegating to it.
 - Frontend: the kit assumes Vitest, Testing Library, MSW and Playwright plus an `src/testing/` folder and ESLint plugins.
-  The repo has none of them and lints with oxlint, so the Testing Library and jest-dom lint rules cannot run. Recommended:
+  The repo has only Vitest and lints with oxlint, so the Testing Library and jest-dom lint rules cannot run. Recommended:
   keep the kit's runner and conventions; the rule that names each test after its AC is enforced by review, and a small
   script or lint-staged check can be added later. Do not add ESLint only for those plugins unless oxlint cannot cover them.
 - The kit's FE example uses `chooseOption` for antd Select; this repo has no antd, so drop that helper until a select
@@ -683,17 +684,16 @@ lower it to get green.
   cover each remaining criterion at component or integration level, which is faster and less flaky.
 
 **First steps, in order.**
-1. Add `BE/tests/SmashArena.Tests` to the solution with xUnit, Testcontainers.MySql, Microsoft.AspNetCore.Mvc.Testing,
+1. Extend `BE/SmashArena.Tests` (xUnit, exists) with Testcontainers.MySql, Microsoft.AspNetCore.Mvc.Testing,
    Respawn, Shouldly and coverlet; a `WebApplicationFactory<Program>` with a MySQL fixture; one smoke test that applies the
-   migrations and calls `/healthz`. This turns the `dotnet test` step in `verify` from vacuous to real.
+   migrations and calls `/healthz`. This is the first test of the running API.
 2. Add tests for what exists: auth login and refresh (every `Auth.*` code), the 401 and 403 envelope, validation errors
    (`Common.ValidationFailed` with `Validates[]`), user management and the `Example` flow as the pattern for later features.
 3. Introduce `TimeProvider` behind `DateTimeHelper` and use it in the factory.
 4. Add the contract snapshot test of the Swagger JSON (turn `EnableSwagger` on in the test host) and the error-code
    coverage check.
-5. Add Vitest, Testing Library, `user-event`, jest-dom and MSW to `FE/`, `FE/src/testing/` (handlers, `renderRoute`), a
-   `test` script, and add `npm --prefix FE run test` to `[commands].verify` in `.claude/spectra.toml` (a people-owned file;
-   needs confirmation). First tests: `api/client.ts` (envelope unwrap, one shared refresh then retry, session end on a failed
+5. Add jsdom, Testing Library, `user-event`, jest-dom and MSW to the Vitest setup in `FE/`, and `FE/src/testing/`
+   (handlers, `renderRoute`). First tests: `api/client.ts` (envelope unwrap, one shared refresh then retry, session end on a failed
    refresh) and the route guards.
 6. Add Playwright, `@axe-core/playwright` and `e2e.yml`; first journey is sign in, then the booking journey with the
    first booking feature.
@@ -897,7 +897,7 @@ registry? O4 who is on call and through which tool? O5 are the SLO numbers and R
 | R3 | SignalR without a backplane; works for one API instance only (`Api/Configurations/RealtimeConfiguration.cs`) | NFR-03 breaks when scaling out | Add the Redis backplane (Redis is already there) before running two instances |
 | R4 | Sign-in is username + password only; BRS wants phone + SMS code for players, PIN for staff | Auth model will change | Decide in the accounts feature; keep JWT/refresh design, add new sign-in methods |
 | R5 | No tenant/venue scoping or audit log (NFR-05, NFR-10) | Privacy and complaint handling | Add venue id to domain tables and a policy per venue; an append-only audit table written in the same transaction. Soft delete is not erasure: Decree 13 deletion needs hard delete or anonymisation of personal fields; purpose limitation for phone numbers, consent and data-subject requests; a cross-border transfer dossier if hosting is outside Vietnam (O2). Audit rows need an actor type (user, system, gateway) because the Unit of Work writes 0 for unauthenticated work, and a DB user with no UPDATE/DELETE on the audit table. The app must not connect as root: use a DML-only user, separate from the migration user |
-| R6 | No tests in BE or FE; verify runs `dotnet test` on a solution with no test project | Regressions go unnoticed | qa-engineer: add test projects and a concurrency test before the booking feature |
+| R6 | Only smoke tests in BE and FE; no service, endpoint or screen is tested | Regressions go unnoticed | qa-engineer: add integration tests and a concurrency test before the booking feature |
 | R7 | No deploy target, image registry, TLS terminator, secret store or backups | Nothing can go live | devops-engineer: choose hosting, fill `[deploy]`, add forwarded headers and HSTS |
 | R8 | Refresh tokens stored in plaintext; no rate limiting; no security headers; `/metrics` anonymous | Security hardening | Hash refresh tokens; absolute session lifetime, reuse detection (revoke all tokens of the device on reuse), and a refresh that works without the old access token; ASP.NET rate limiter on `/auth/*` (per-IP limits and HTTPS redirection need `UseForwardedHeaders` with `KnownProxies` first); security headers; serve `/metrics` on a separate management port (`RequireHost`) that is not exposed |
 | R9 | `/healthz` has no checks (liveness only) | Orchestrator cannot see a dead DB | Add readiness checks for MySQL, Redis, MinIO |
@@ -907,5 +907,5 @@ registry? O4 who is on call and through which tool? O5 are the SLO numbers and R
 | R13 | Template leftovers (`Example*`, `ViewExamples`/`ManageExamples`, `Example.html`, ExampleJob cron) | Confusion, dead code | Remove when the first real feature lands |
 | R14 | Auto-merge and write-capable AI workflows; one person is the only code owner | Every owner review waits on one person; with `human_review = "none"` low and medium risk PRs merge on green checks | CODEOWNERS filled and review from Code Owners required on `main` (done); add a second owner when the team grows |
 | R15 | SPA has no i18n and only two pages; FE does not open the SignalR connection yet | NFR-11 and the forceLogout flow are incomplete | frontend-lead: i18n (vi) and start the hub connection in the session provider |
-| R16 | Dev config (`appsettings.Development.json`) published into the image | Forged admin tokens if an image runs as Development | Exclude it from publish; startup guard refusing `Development` on a non-loopback host; never name a deployed environment `Development` |
+| R16 | Dev config (`appsettings.Development.json`) in images built before change 0001; nothing stops a deployed API from running as `Development` | Forged admin tokens from an old image; Swagger and a non-Secure cookie | Excluded from publish and image (done, change 0001); still open: startup guard refusing `Development` on a non-loopback host; never name a deployed environment `Development` |
 | R17 | `no-spectra` label skips the required gate; no updater, so vulnerable existing packages go unreported; Semgrep image unpinned | Gate bypass, known CVEs unnoticed | Make the gate pass on `no-spectra` only when the diff touches dependency manifests or `.github/`, or require a human approval for such PRs; add Dependabot; pin `semgrep/semgrep` by sha256 digest |

@@ -50,5 +50,5 @@ return (ExampleControllerMS.Get.NotFound, null);
 ```
 
 ## Commands
-- Build: `dotnet build BE/SmashArena.sln`; test: `dotnet test BE/SmashArena.sln --no-build` (no test project yet).
-- New tests: `BE/tests/SmashArena.Tests` (xUnit, Testcontainers MySQL 8.4), created by the first feature that needs it.
+- Build: `dotnet build BE/SmashArena.sln`; test: `dotnet test BE/SmashArena.sln --no-build`.
+- New tests go in `BE/SmashArena.Tests` (xUnit); the first feature that needs a database adds Testcontainers MySQL 8.4.

@@ -37,6 +37,6 @@ otherwise: this repo uses React Router (not TanStack Router), Tailwind (not Ant 
 ```
 
 ## Commands
-- Check: `npm --prefix FE run lint && npm --prefix FE run typecheck && npm --prefix FE run build`
+- Check: `npm --prefix FE run lint && npm --prefix FE run typecheck && npm --prefix FE run test && npm --prefix FE run build`
 - Run: `npm --prefix FE run dev` (port 5173, must match the API CORS list).
 - Details: `docs/architecture/overview.md` > Frontend conventions.
