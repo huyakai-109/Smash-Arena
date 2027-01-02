@@ -19,6 +19,9 @@ services:
     build:
       context: ../
       dockerfile: SmashArena.Api/Dockerfile
+    volumes:
+      # The image does not contain the dev settings (JWT secrets, admin seed, MinIO keys): they come from the checkout.
+      - ../SmashArena.Api/appsettings.Development.json:/app/appsettings.Development.json:ro
     depends_on:
       smasharena.mysql:
         # AutoMigration runs at startup: the API waits until MySQL accepts connections.

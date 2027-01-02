@@ -47,7 +47,7 @@ Out of scope: the startup guard against `Development` on a non-loopback host (th
   - Details: net10.0, nullable on, `IsPackable` false; packages `Microsoft.NET.Test.Sdk`, `xunit` 2.9.3 and a compatible `xunit.runner.visualstudio`, exact versions, xUnit `Assert` only. Reference `SmashArena.Api`, so building the solution builds the API first. Add it with `dotnet sln add`. The smoke test needs no database, Docker or network. The publish test runs `dotnet publish` on the API with `--no-build` and the configuration of the test build, into a unique temp folder that it deletes, with a timeout, and shows the publish output on failure.
   - Test first: `PublishOutputTests.cs::Publish_ExcludesDevelopmentSettings` fails because the file is in the output; the smoke test passes
   - Done when: `dotnet test BE/SmashArena.sln` finds both tests and only the publish test fails, for that reason
-- [ ] T2: Exclude the dev settings from publish and from the image, and mount them in compose
+- [x] T2: Exclude the dev settings from publish and from the image, and mount them in compose
   - Area: infra
   - Files: `BE/SmashArena.Api/SmashArena.Api.csproj`, `BE/.dockerignore`, `BE/SmashArena.Docker/docker-compose.yml`
   - Depends on: T1

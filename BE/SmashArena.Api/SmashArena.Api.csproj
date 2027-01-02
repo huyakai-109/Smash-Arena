@@ -37,6 +37,11 @@
     <Content Include="Templates\**\*.html" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- Dev credentials stay out of every published output; compose mounts the file for local use. -->
+  <ItemGroup>
+    <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\SmashArena.BusinessLogic\SmashArena.BusinessLogic.csproj" />
   </ItemGroup>
