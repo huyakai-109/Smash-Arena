@@ -416,8 +416,9 @@ secrets. Development values (MySQL root password, JWT secrets, seeded admin pass
 committed in `Api/appsettings.Development.json` and the compose file; they must never be reused elsewhere.
 `appsettings.Development.json` is kept out of the published output (`CopyToPublishDirectory="Never"` in
 `SmashArena.Api.csproj`, guarded by `PublishOutputTests`) and out of the Docker build context (`BE/.dockerignore`);
-compose mounts it read-only into the API container. Images built before change 0001 still contain it: started with
-`ASPNETCORE_ENVIRONMENT=Development`, they run with the committed JWT secrets (anyone can mint an Admin token). Deployed
+compose mounts it read-only into the API container. Images and build caches from before change 0001 still contain it:
+started with `ASPNETCORE_ENVIRONMENT=Development`, such an image runs with the committed JWT secrets, so anyone with the
+image or the repository can mint an Admin token. Deployed
 environments must never use the name `Development`: it also turns on Swagger and a non-Secure refresh cookie, and no
 startup guard refuses it yet (R16). Compose binds every service, including MySQL as root and Redis without auth, to 0.0.0.0; bind to
 `127.0.0.1` on shared networks. No secret store is wired for deployed environments yet. `.claude/spectra.toml [guard]` blocks reading and committing secret files.

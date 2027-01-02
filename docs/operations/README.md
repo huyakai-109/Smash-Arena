@@ -43,7 +43,8 @@ Compose also reads `docker-compose.override.yml` in the same folder (sets `ASPNE
 Dev credentials (database, admin account, MinIO, Grafana) are in `BE/SmashArena.Api/appsettings.Development.json` and
 `BE/SmashArena.Docker/docker-compose.yml`. They are for local use only; do not copy them anywhere else.
 The API image does not contain `appsettings.Development.json`: compose mounts it read-only from the checkout, so start the
-stack from a full checkout. Delete API images built before this change (0001) and never push them: they contain the file.
+stack from a full checkout. Delete API images built before this change (0001), clear the
+build cache (`docker builder prune`), and never push either: they contain the file.
 Applying a new migration to any database needs the owner's approval (see `BE/SmashArena.DataAccess/README.md`).
 
 ## Where logs, metrics and traces go

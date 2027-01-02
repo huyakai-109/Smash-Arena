@@ -3,13 +3,13 @@ doc: report
 source: ai
 id: "0001"
 verify: pass          # pending | pass | fail   (engine-owned: python3 .claude/scripts/spectra.py verify --record <id>)
-verify_run: 2027-01-02T21:18+07:00 local 9561a63+dirty exit=0 75s 0001-verify-20270102-211728-479241           # engine-owned: when, where, commit, exit code
+verify_run: 2027-01-02T21:37+07:00 local 1f8a99f exit=0 79s 0001-verify-20270102-213622-051803           # engine-owned: when, where, commit, exit code
 qa: pending              # pending | pass | fail   (QA engineer: every criterion verified, exploratory done)
 ui_check: n/a            # n/a | pass | fail | skipped  (ux-designer: built UI vs mockups in a browser)
 ui_check_reason: ""      # why the UI check was skipped (no browser tool, the app does not start)
-review: pending          # pending | done
+review: done          # pending | done
 open_issues: 0           # open Important review findings
-security_review: n/a     # n/a | pending | done    (required when risk is high)
+security_review: done     # n/a | pending | done    (required when risk is high)
 accepted: pending        # pending | yes | no      (human only, when [autonomy].merge = "human")
 rework: ""               # pending | done  (set by autopilot after the user rejects; the team sets done)
 status: open             # open | shipped
@@ -54,6 +54,10 @@ merge: ""                # engine-owned: auto when ship enabled auto-merge
 | 2 | code-reviewer | Nit | `.claude/rules/frontend/project.md` Commands | The check command skips the tests | fixed |
 | 3 | code-reviewer | Nit | `BE/SmashArena.Tests/Api/PublishOutputTests.cs` | A publish timeout hides the publish output | fixed |
 | 4 | code-reviewer | Nit | `BE/SmashArena.Docker/docker-compose.yml` | A missing settings file makes Docker create a directory with its name | fixed |
+| 5 | security-reviewer | Nit | `BE/.dockerignore` | `SmashArena.Api.http` holds a dev password and reached the build stage, not the final image | fixed |
+| 6 | security-reviewer | Nit | `docs/operations/README.md` | Old Docker build cache also holds the dev settings | fixed |
+| 7 | security-reviewer | Nit | `FE/package-lock.json` | tinybench 6.2.7 (dev only, through Vitest) was published on 2027-01-02; nothing suspicious found | accepted (integrity and provenance checked; the user may wait a few days or lock 6.2.6) |
+| 8 | security-reviewer | Nit | existing code | Existed before, for separate changes: no guard against `Development`, compose ports on 0.0.0.0, advisories for AutoMapper, Microsoft.Bcl.Cryptography and MySqlConnector | accepted (out of scope) |
 
 ## Acceptance
 <!-- project-manager (AI): each acceptance example of spec.md and each AC met, with evidence? Definition of Done
