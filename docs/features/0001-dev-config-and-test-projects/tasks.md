@@ -54,7 +54,7 @@ Out of scope: the startup guard against `Development` on a non-loopback host (th
   - Details: in the csproj add `<Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />`; in `BE/.dockerignore` (the build context is `BE/`) add `**/appsettings.Development.json`, which also keeps it out of build-stage layers; on `smasharena.api` add the volume `../SmashArena.Api/appsettings.Development.json:/app/appsettings.Development.json:ro`. `dotnet run` is unaffected: it reads the file from the project folder.
   - Test first: `PublishOutputTests.cs::Publish_ExcludesDevelopmentSettings` from T1, red before this task
   - Done when: that test passes, the Release publish check under Verify shows only `appsettings.json`, and the compose checks pass or are reported as not run
-- [ ] T3: Add Vitest to the frontend with one smoke test
+- [x] T3: Add Vitest to the frontend with one smoke test
   - Area: frontend
   - Files: `FE/package.json`, `FE/package-lock.json`, `FE/vite.config.ts`, `FE/src/shared/utils/cn.test.ts` (new)
   - Details: dev dependency `vitest` 5.x (5.1.2 accepts the repo's Vite 8); script `"test": "vitest run"`; import `defineConfig` from `vitest/config` and set `test.environment` to `node` and `test.include` to `src/**/*.test.{ts,tsx}`. Import `test` and `expect` explicitly (no globals). The test imports `cn` through the `@/` alias, so it also checks the alias.
