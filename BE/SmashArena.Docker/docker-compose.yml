@@ -72,7 +72,7 @@ services:
 
   smasharena.minio:
     container_name: SmashArena.MinIO
-    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
     restart: unless-stopped
     ports:
       - "9000:9000"
@@ -92,7 +92,7 @@ services:
   # Creates the buckets once: "public" with anonymous read, "private" without.
   smasharena.minio-init:
     container_name: SmashArena.MinIO.Init
-    image: minio/mc:RELEASE.2025-04-16T18-13-26Z
+    image: pgsty/mc:RELEASE.2026-09-16T00-00-00Z
     depends_on:
       smasharena.minio:
         condition: service_healthy
