@@ -33,6 +33,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SmashArena.Repositories", "
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SmashArena.DataAccess", "SmashArena.DataAccess\SmashArena.DataAccess.csproj", "{D44FD516-6EA9-4D9F-BC38-98322A277869}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmashArena.Tests", "SmashArena.Tests\SmashArena.Tests.csproj", "{7EE01AA6-3ADF-400D-B75C-5BD728B54733}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -103,6 +105,18 @@ Global
 		{D44FD516-6EA9-4D9F-BC38-98322A277869}.Release|x64.Build.0 = Release|Any CPU
 		{D44FD516-6EA9-4D9F-BC38-98322A277869}.Release|x86.ActiveCfg = Release|Any CPU
 		{D44FD516-6EA9-4D9F-BC38-98322A277869}.Release|x86.Build.0 = Release|Any CPU
+		{7EE01AA6-3ADF-400D-B75C-5BD728B54733}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7EE01AA6-3ADF-400D-B75C-5BD728B54733}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7EE01AA6-3ADF-400D-B75C-5BD728B54733}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{7EE01AA6-3ADF-400D-B75C-5BD728B54733}.Debug|x64.Build.0 = Debug|Any CPU
+		{7EE01AA6-3ADF-400D-B75C-5BD728B54733}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{7EE01AA6-3ADF-400D-B75C-5BD728B54733}.Debug|x86.Build.0 = Debug|Any CPU
+		{7EE01AA6-3ADF-400D-B75C-5BD728B54733}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7EE01AA6-3ADF-400D-B75C-5BD728B54733}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7EE01AA6-3ADF-400D-B75C-5BD728B54733}.Release|x64.ActiveCfg = Release|Any CPU
+		{7EE01AA6-3ADF-400D-B75C-5BD728B54733}.Release|x64.Build.0 = Release|Any CPU
+		{7EE01AA6-3ADF-400D-B75C-5BD728B54733}.Release|x86.ActiveCfg = Release|Any CPU
+		{7EE01AA6-3ADF-400D-B75C-5BD728B54733}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

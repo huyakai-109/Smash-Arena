@@ -41,7 +41,7 @@ Out of scope: the startup guard against `Development` on a non-loopback host (th
 `WebApplicationFactory`, Testing Library, jsdom, MSW and Playwright. They come with the first feature that needs them.
 
 ## Tasks
-- [ ] T1: Create the backend test project with the smoke test and the R16 regression test
+- [x] T1: Create the backend test project with the smoke test and the R16 regression test
   - Area: backend
   - Files: `BE/SmashArena.Tests/SmashArena.Tests.csproj` (new), `BE/SmashArena.Tests/Common/PersonNameHelperTests.cs` (new), `BE/SmashArena.Tests/Api/PublishOutputTests.cs` (new), `BE/SmashArena.sln`
   - Details: net10.0, nullable on, `IsPackable` false; packages `Microsoft.NET.Test.Sdk`, `xunit` 2.9.3 and a compatible `xunit.runner.visualstudio`, exact versions, xUnit `Assert` only. Reference `SmashArena.Api`, so building the solution builds the API first. Add it with `dotnet sln add`. The smoke test needs no database, Docker or network. The publish test runs `dotnet publish` on the API with `--no-build` and the configuration of the test build, into a unique temp folder that it deletes, with a timeout, and shows the publish output on failure.
